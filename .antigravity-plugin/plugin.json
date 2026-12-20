@@ -1,0 +1,12 @@
+{
+  "name": "mktotp-mcp",
+  "displayName": "mktotp",
+  "version": "0.9.15",
+  "description": "Interactive TOTP (Time-based One-Time Password) manager. Helps create, list, and manage TOTP secrets and generate one-time passwords.",
+  "author": {
+    "name": "kanok-one",
+    "email": "zervoid77@gmail.com"
+  },
+  "license": "MIT",
+  "keywords": ["totp", "2fa", "otp", "mcp"]
+}

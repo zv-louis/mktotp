@@ -26,7 +26,10 @@ src/mktotp/
 src/mktotp_main.py  ローカルのソースを MCP サーバーとして起動するスクリプト（PEP 723 のインライン依存を持つ）。.vscode/mcp.json から使う
 test/             モジュールごとの pytest
 .claude-plugin/   Claude Code プラグインのマニフェスト
-.mcp.json         プラグイン用 MCP サーバー設定（uvx mktotp@latest mcp --mcp-server。PyPI 公開版を起動する）
+.codex-plugin/    Codex プラグインのマニフェスト（mcpServers で .mcp.json を共用する）
+.antigravity-plugin/  Antigravity プラグインのマニフェスト（MCP 設定は mcp_config.json）
+.mcp.json         Claude Code / Codex 共用の MCP サーバー設定（uvx mktotp@latest mcp --mcp-server。PyPI 公開版を起動する）
+mcp_config.json   Antigravity 用の MCP サーバー設定。.mcp.json と同じ内容（Antigravity は .mcp.json を読まない）
 .vscode/mcp.json  ワークスペース用 MCP サーバー設定（uv run src/mktotp_main.py mcp --mcp-server。手元のソースを起動する）
 .github/workflows/publish.yml  タグ push で TestPyPI → PyPI へ公開する（Trusted Publishing）
 ```
@@ -80,14 +83,16 @@ uv run mktotp --help    # ローカル実行
 - MCP ツールの戻り値やログにシークレット値を含めない。`list_secrets(include_secret=False)` の挙動を崩さない
 - ログや print は stderr に出す。stdout は MCP の stdio 通信に使われる
 - 依存を変えるときは `pyproject.toml` と `src/mktotp_main.py` のインライン依存の両方を更新し、`uv lock` で `uv.lock` も更新する
-- バージョンは `pyproject.toml` と `.claude-plugin/plugin.json` の両方にある。変えたら `uv lock` で `uv.lock` の mktotp のバージョンも更新する
+- バージョンは `pyproject.toml` と、3 つのプラグインマニフェスト（`.claude-plugin/` / `.codex-plugin/` / `.antigravity-plugin/` の `plugin.json`）にある。変えたら `uv lock` で `uv.lock` の mktotp のバージョンも更新する
 - 対応する画像形式を増減するときは `qrcode_util.py` の許可リストのほか、`func_impl.py` と `mcp_server.py` の docstring、`README.md` / `README_ja.md` の対応形式、テストも更新する
+- MCP サーバー設定を変えるときは `.mcp.json` と `mcp_config.json` を同じ内容にそろえる
+- ルートに `plugin.json` は置かない（Antigravity で他ツールの manifest が shadow されるため）。`agy plugin validate .` の「`.mcp.json` / `AGENTS.md` は読まれない」警告は想定どおりで、対処不要
 - `.mcp.json` は PyPI の公開版を起動する。ソースの変更を MCP 経由で試すときは `.vscode/mcp.json`（手元のソースを起動）を使う
 
 ## 公開
 
 - `v*` のタグを push すると `.github/workflows/publish.yml` が動き、テスト → ビルド → TestPyPI → PyPI の順に公開する
 - 公開は Trusted Publishing（OIDC）で行い、attestation（provenance）が付く。PyPI と TestPyPI の両方に Trusted Publisher の登録が必要で、Workflow name は `publish.yml`、Environment は `pypi` / `testpypi`
-- 同じバージョンは再アップロードできない。公開前に `pyproject.toml` と `.claude-plugin/plugin.json` のバージョンを上げる
-- ワークフローは、タグ（`v` を除く）・`pyproject.toml`・`.claude-plugin/plugin.json` のバージョンが一致しないと失敗し、公開されない
+- 同じバージョンは再アップロードできない。公開前に `pyproject.toml` と 3 つのプラグインマニフェストのバージョンを上げる
+- ワークフローは、タグ（`v` を除く）・`pyproject.toml`・3 つのプラグインマニフェストのバージョンが一致しないと失敗し、公開されない
 - 0.9.13 は手元から公開済み（provenance なし）。provenance 付きの公開は 0.9.14 以降になる

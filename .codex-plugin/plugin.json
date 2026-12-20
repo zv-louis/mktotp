@@ -1,0 +1,20 @@
+{
+  "name": "mktotp-mcp",
+  "version": "0.9.15",
+  "description": "Interactive TOTP (Time-based One-Time Password) manager. Helps create, list, and manage TOTP secrets and generate one-time passwords.",
+  "author": {
+    "name": "kanok-one",
+    "email": "zervoid77@gmail.com"
+  },
+  "license": "MIT",
+  "keywords": ["totp", "2fa", "otp", "mcp"],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "mktotp",
+    "shortDescription": "TOTP secret manager and token generator",
+    "longDescription": "Register TOTP secrets from QR code images, list them, and generate one-time passwords. Secret values are never returned to the model.",
+    "developerName": "kanok-one",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"]
+  }
+}

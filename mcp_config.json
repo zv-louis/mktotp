@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "zv-mktotp": {
+      "command": "uvx",
+      "args": [
+        "mktotp@latest",
+        "mcp",
+        "--mcp-server"
+      ]
+    }
+  }
+}
